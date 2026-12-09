@@ -2304,6 +2304,18 @@ test("gradient-text flags text brushes only, not gradient backgrounds (issue #66
   assert.deepStrictEqual(scanSource(copied, "a.kt").map((f) => f.rule), ["gradient-text"]);
 });
 
+test("gradient-text reads Chakra UI bgGradient with bgClip text (issue #1206)", () => {
+  const rules = (s) => scanSource(s, "Hero.tsx", { kind: "web" }).filter((f) => f.rule === "gradient-text").map((f) => f.rule + ":" + f.line);
+  assert.deepStrictEqual(rules('<Text bgGradient="linear(to-l, #7928CA, #FF0080)" bgClip="text" fontSize="6xl">Welcome</Text>\n'), ["gradient-text:1"]);
+  assert.deepStrictEqual(rules('<Heading bgGradient="linear(to-r, teal.500, green.500)" backgroundClip="text">Welcome</Heading>\n'), ["gradient-text:1"]);
+  assert.deepStrictEqual(rules('<Text bgGradient="to-r" gradientFrom="cyan.400" gradientTo="purple.500" bgClip="text">Welcome</Text>\n'), ["gradient-text:1"]);
+  assert.deepStrictEqual(rules('<Text\n  bgGradient="linear(to-r, teal.500, green.500)"\n  bgClip={"text"}\n>\n  Welcome\n</Text>\n'), ["gradient-text:3"]);
+  // A gradient surface with no text clip stays quiet.
+  assert.deepStrictEqual(rules('<Box bgGradient="linear(to-r, teal.500, green.500)" p={8}>Welcome</Box>\n'), []);
+  // A text clip on a tag with no gradient is not this rule's business.
+  assert.deepStrictEqual(rules('<Box bgClip="text">Welcome</Box>\n<Box bgGradient="linear(to-r, red, blue)" />\n'), []);
+});
+
 test("gradient-text reads many Compose brushes in one file the same as one at a time (issue #612)", () => {
   const src = [
     "Text(\"a\", style = TextStyle(brush = Brush.linearGradient(c)))",
