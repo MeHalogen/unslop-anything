@@ -4382,6 +4382,22 @@ test("placeholder-label flags inputs that use a placeholder as their only label"
   assert.deepStrictEqual(rulesFor('<input placeholder="Email" onChange={() => setEmail(v)} />\n'), ["placeholder-label"]);
 });
 
+test("placeholder-label checks Ionic <IonInput> and <ion-input> (issue #1199)", () => {
+  const rules = (s, f) => scanSource(s, f, { kind: "mobile" }).filter((x) => x.rule === "placeholder-label").map((x) => x.rule + ":" + x.line);
+  assert.deepStrictEqual(rules('<IonInput type="email" placeholder="Email" />\n', "Login.tsx"), ["placeholder-label:1"]);
+  assert.deepStrictEqual(rules('<IonTextarea placeholder="Message" />\n', "Contact.tsx"), ["placeholder-label:1"]);
+  assert.deepStrictEqual(rules('<ion-input type="email" placeholder="Email"></ion-input>\n', "login.page.html"), ["placeholder-label:1"]);
+  assert.deepStrictEqual(rules('<ion-textarea placeholder="Message"></ion-textarea>\n', "contact.page.html"), ["placeholder-label:1"]);
+  // A label prop, aria-label, or an <ion-label> in the same <ion-item> labels the field.
+  assert.deepStrictEqual(rules('<IonInput label="Email" type="email" placeholder="you@example.com" />\n', "Login.tsx"), []);
+  assert.deepStrictEqual(rules('<ion-input label="Email" placeholder="you@example.com"></ion-input>\n', "login.page.html"), []);
+  assert.deepStrictEqual(rules('<IonInput aria-label="Email" placeholder="Email" />\n', "Login.tsx"), []);
+  assert.deepStrictEqual(rules('<ion-item>\n  <ion-label position="floating">Email</ion-label>\n  <ion-input placeholder="you@example.com"></ion-input>\n</ion-item>\n', "login.page.html"), []);
+  assert.deepStrictEqual(rules('<IonItem>\n  <IonLabel>Email</IonLabel>\n  <IonInput placeholder="you@example.com" />\n</IonItem>\n', "Login.tsx"), []);
+  // An <ion-item> without an <ion-label> does not label the field.
+  assert.deepStrictEqual(rules('<ion-item>\n  <ion-input placeholder="Email"></ion-input>\n</ion-item>\n', "login.page.html"), ["placeholder-label:2"]);
+});
+
 test("placeholder-label checks shadcn/ui <Input> and <Textarea> (issue #495)", () => {
   const rulesFor = (src) => scanSource(src, "a.tsx").map((f) => f.rule);
   // The issue's repro.
