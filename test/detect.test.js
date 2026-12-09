@@ -4489,6 +4489,17 @@ test("unverified-claim allows one adjective between the number and the noun", ()
   assert.deepStrictEqual(rulesFor("<p>Join 10 minutes early</p>\n"), []);
 });
 
+test("unverified-claim reads download and install counts (issue #1189)", () => {
+  const rules = (s) => scanSource(s, "Hero.tsx", { kind: "web" }).filter((f) => f.rule === "unverified-claim").map((f) => f.rule + ":" + f.line);
+  assert.deepStrictEqual(rules("<p>1M+ downloads</p>\n"), ["unverified-claim:1"]);
+  assert.deepStrictEqual(rules("<p>Over 500K installs</p>\n"), ["unverified-claim:1"]);
+  assert.deepStrictEqual(rules("<p>10,000+ downloads on the App Store</p>\n"), ["unverified-claim:1"]);
+  assert.deepStrictEqual(rules("<p>1M+ users</p>\n"), ["unverified-claim:1"]);
+  // A plan limit is not a claim.
+  assert.deepStrictEqual(rules("<p>Up to 10 downloads per day</p>\n"), []);
+  assert.deepStrictEqual(rules("<p>Up to 10K downloads per month</p>\n"), []);
+});
+
 test("unverified-claim reads a count with a plus, k, K or M and no lead-in (issue #716)", () => {
   const rulesFor = (src) => scanSource(src, "Hero.tsx").map((f) => f.rule);
   // Issue #716 repro: the count stands alone under a logo wall or in a stat strip.
@@ -4499,11 +4510,13 @@ test("unverified-claim reads a count with a plus, k, K or M and no lead-in (issu
   // A lead-in is reported once, not twice.
   assert.deepStrictEqual(rulesFor("<p>Join 10,000+ happy customers</p>\n"), ["unverified-claim"]);
   // Near misses: a plain count, a plan limit, and a count with no audience word.
+  assert.deepStrictEqual(rulesFor("<p>10,000+ commits</p>\n"), []);
   assert.deepStrictEqual(rulesFor("<p>12 customers</p>\n"), []);
   assert.deepStrictEqual(rulesFor("<p>3 users online</p>\n"), []);
   assert.deepStrictEqual(rulesFor("<p>Up to 10k users</p>\n"), []);
   assert.deepStrictEqual(rulesFor("<p>Up to 50+ members per workspace</p>\n"), []);
-  assert.deepStrictEqual(rulesFor("<p>10,000+ downloads</p>\n"), []);
+  // A download count is a claim since #1189.
+  assert.deepStrictEqual(rulesFor("<p>10,000+ downloads</p>\n"), ["unverified-claim"]);
   // A quantifier with no noun after it is the same supplied social proof.
   assert.deepStrictEqual(rulesFor("<p>Trusted by thousands</p>\n"), ["unverified-claim"]);
   assert.deepStrictEqual(rulesFor("<p>Loved by millions</p>\n"), ["unverified-claim"]);
