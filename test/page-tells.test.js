@@ -513,6 +513,20 @@ test("animate-layout flags transitions and keyframes on width, height, position 
   assert.deepStrictEqual(linesFor("animate-layout", "@keyframes loading-bar { to { width: 100% } }\n@keyframes rise { to { transform: none } }\n", "a.css"), []);
 });
 
+test("animate-layout reads the logical sizes block-size and inline-size (issue #1197)", () => {
+  assert.deepStrictEqual(linesFor("animate-layout", ".panel { transition: block-size 0.3s ease; }\n", "panel.css"), [1]);
+  assert.deepStrictEqual(linesFor("animate-layout", ".sidebar { transition: inline-size 0.2s; }\n", "panel.css"), [1]);
+  assert.deepStrictEqual(linesFor("animate-layout", ".sidebar { transition-property: inline-size; }\n", "panel.css"), [1]);
+  assert.deepStrictEqual(linesFor("animate-layout", "@keyframes open { from { block-size: 0 } to { block-size: 20rem } }\n", "panel.css"), [1]);
+  assert.deepStrictEqual(linesFor("animate-layout", '<div className="transition-[block-size] duration-200" />\n', "a.tsx"), [1]);
+  assert.deepStrictEqual(linesFor("animate-layout", 'const style = { transition: "inline-size .2s ease" };\n', "a.tsx"), [1]);
+  // The min- and max- forms stay quiet, like max-height.
+  assert.deepStrictEqual(linesFor("animate-layout", ".panel { transition: max-block-size 0.3s; }\n", "panel.css"), []);
+  assert.deepStrictEqual(linesFor("animate-layout", ".panel { transition: min-inline-size 0.3s; }\n", "panel.css"), []);
+  assert.deepStrictEqual(linesFor("animate-layout", 'const style = { transition: "max-block-size .2s" };\n', "a.tsx"), []);
+  assert.deepStrictEqual(linesFor("animate-layout", "@keyframes open2 { from { max-block-size: 0 } to { max-block-size: 20rem } }\n", "panel.css"), []);
+});
+
 test("rtl-physical flags bare border-l, border-r and one-sided rounded corners (issue #1100)", () => {
   const rtl = (cls) => scanSource(`<html dir="rtl"><aside className="${cls}">x</aside></html>\n`, "Side.tsx", { kind: "web" })
     .filter((f) => f.rule === "rtl-physical").length;
