@@ -9521,6 +9521,18 @@ test("default-font reads Inter loaded from Bunny Fonts (issue #786)", () => {
   assert.deepStrictEqual(linesFor('<link href="https://fonts.bunny.net/css?family=inter-tight:400" rel="stylesheet" />\n'), []);
 });
 
+test("default-font reads Inter loaded from rsms.me (issue #1192)", () => {
+  const rules = (s, f) => scanSource(s, f, { kind: "web" }).filter((x) => x.rule === "default-font").map((x) => x.rule + ":" + x.line);
+  assert.deepStrictEqual(rules('<link rel="stylesheet" href="https://rsms.me/inter/inter.css">\n', "index.html"), ["default-font:1"]);
+  assert.deepStrictEqual(rules('@import url("https://rsms.me/inter/inter.css");\n', "app.css"), ["default-font:1"]);
+  assert.deepStrictEqual(rules('const href = "https://rsms.me/inter/inter.css";\n', "fonts.ts"), ["default-font:1"]);
+  assert.deepStrictEqual(rules('<link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,600">\n', "index.html"), ["default-font:1"]);
+  // A second family loaded in the same file is a pairing.
+  assert.deepStrictEqual(rules('<link rel="stylesheet" href="https://rsms.me/inter/inter.css">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces">\n', "index.html"), []);
+  // Another path on rsms.me is not the font.
+  assert.deepStrictEqual(rules('<a href="https://rsms.me/raster/">Raster</a>\n', "index.html"), []);
+});
+
 test("default-font reads the family in a font shorthand (issue #715)", () => {
   const linesFor = (src, file = "global.css") => scanSource(src, file).filter((f) => f.rule === "default-font").map((f) => f.line);
   // The family comes after the size and the optional line-height, quoted or not.

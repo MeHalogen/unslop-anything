@@ -3334,6 +3334,9 @@ const rules = [
           for (const name of f[1].split(/\||%7C/i)) add(name.split(":")[0].replace(/\+|%20/g, " "), m.index);
         }
       }
+      // Inter's own CDN serves it from rsms.me/inter/inter.css (issue #1192), in a <link>,
+      // a CSS @import or a JS string.
+      for (const m of matches(/(?<![\w.-])rsms\.me\/inter\/inter(?:-display)?\.css\b/, code)) add("Inter", m.index);
       // The first family only: a quoted name, or plain text up to a comma or
       // the end of the declaration. Quotes and < > also end it, so an inline
       // style="font-family: Inter" stops at its own closing quote. An unquoted
