@@ -4770,9 +4770,11 @@ const rules = [
         }
         // Chakra and Theme UI take the same style as props:
         // <Text textTransform="uppercase" letterSpacing="0.1em">.
-        for (const m of matches(/textTransform\s*=\s*["']uppercase["']/g, code)) {
+        // Issue #1205: the brace form {"uppercase"} too, and Chakra's named
+        // spacing steps wide, wider and widest, as Tailwind's tracking-wide* count.
+        for (const m of matches(/textTransform\s*=\s*(?:["']uppercase["']|\{\s*(["'`])uppercase\1\s*\})/g, code)) {
           const around = code.slice(Math.max(0, m.index - 200), m.index + 200);
-          if (/letterSpacing\s*=\s*["'](?:(?:0?\.(?:0[5-9]|[1-9])\d*|[1-9][\d.]*)r?em|[1-9][\d.]*px)["']/.test(around)) hits.push(m.index);
+          if (/letterSpacing\s*=\s*(?:(["'])(?:(?:0?\.(?:0[5-9]|[1-9])\d*|[1-9][\d.]*)r?em|[1-9][\d.]*px|wide|wider|widest)\1|\{\s*(["'`])(?:(?:0?\.(?:0[5-9]|[1-9])\d*|[1-9][\d.]*)r?em|[1-9][\d.]*px|wide|wider|widest)\2\s*\})/.test(around)) hits.push(m.index);
         }
         // The kebab-case spelling of the same two properties in a CSS-in-JS
         // template. Reading only the one declaration block keeps the spacing of

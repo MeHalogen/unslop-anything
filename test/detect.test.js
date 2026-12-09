@@ -6450,6 +6450,19 @@ test("tracked-caps-label reads a prop string spacing", () => {
   assert.deepStrictEqual(rulesFor('<Text letterSpacing="0.1em">Features</Text>\n'), []);
 });
 
+test("tracked-caps-label reads Chakra spacing tokens and brace props (issue #1205)", () => {
+  const rules = (s) => scanSource(s, "Section.tsx", { kind: "web" }).filter((f) => f.rule === "tracked-caps-label").map((f) => f.rule + ":" + f.line);
+  assert.deepStrictEqual(rules('<Text fontSize="sm" fontWeight="semibold" textTransform="uppercase" letterSpacing="wider" color="gray.500">Overview</Text>\n'), ["tracked-caps-label:1"]);
+  assert.deepStrictEqual(rules('<Text textTransform={"uppercase"} letterSpacing={"wide"} fontSize={"xs"}>Our story</Text>\n'), ["tracked-caps-label:1"]);
+  assert.deepStrictEqual(rules("<Text textTransform={'uppercase'} letterSpacing='widest'>Our story</Text>\n"), ["tracked-caps-label:1"]);
+  assert.deepStrictEqual(rules('<Heading size="xs" textTransform="uppercase" letterSpacing="0.1em">Pricing</Heading>\n'), ["tracked-caps-label:1"]);
+  // Uppercase with no spacing, and tight or normal spacing, stay quiet.
+  assert.deepStrictEqual(rules('<Text textTransform="uppercase">Overview</Text>\n'), []);
+  assert.deepStrictEqual(rules('<Text textTransform="uppercase" letterSpacing="tight">Overview</Text>\n'), []);
+  assert.deepStrictEqual(rules('<Text textTransform={"uppercase"} letterSpacing="normal">Overview</Text>\n'), []);
+  assert.deepStrictEqual(rules('<Text letterSpacing="tight" fontSize="5xl">Overview</Text>\n'), []);
+});
+
 test("tracked-caps-label catches leading-dot Tailwind tracking and rem letter-spacing", () => {
   assert.deepStrictEqual(
     scanSource('<p className="uppercase tracking-[.2em]">Features</p>', "Eyebrow.tsx").map((f) => f.rule),
