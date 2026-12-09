@@ -7006,6 +7006,18 @@ test("drawer-nav catches both line.3.horizontal and older line.horizontal.3 SF S
   );
 });
 
+test("drawer-nav reads any Flutter Scaffold drawer widget (issue #1204)", () => {
+  const rules = (s) => scanSource(s, "home_screen.dart", { kind: "mobile" }).filter((f) => f.rule === "drawer-nav").map((f) => f.rule + ":" + f.line);
+  assert.deepStrictEqual(rules("Scaffold(\n drawer: const SideMenu(),\n body: body,\n)\n"), ["drawer-nav:2"]);
+  assert.deepStrictEqual(rules("Scaffold(endDrawer: NavigationPanel(), body: body)\n"), ["drawer-nav:1"]);
+  assert.deepStrictEqual(rules("Scaffold(drawer: buildMenu(context), body: body)\n"), ["drawer-nav:1"]);
+  assert.deepStrictEqual(rules("Scaffold(drawer: const AppDrawer(), body: body)\n"), ["drawer-nav:1"]);
+  // drawer: on another call, nested inside the Scaffold, or set to null stays quiet.
+  assert.deepStrictEqual(rules("SideMenu(drawer: true)\n"), []);
+  assert.deepStrictEqual(rules("Scaffold(body: SideMenu(drawer: true))\n"), []);
+  assert.deepStrictEqual(rules("Scaffold(drawer: null, body: body)\n"), []);
+});
+
 test("drawer-nav catches every style of the hamburger icon (issue #146)", () => {
   const lines = (src, file) => scanSource(src, file).filter((f) => f.rule === "drawer-nav").map((f) => f.line);
   for (const icon of ["menu_rounded", "menu_outlined", "menu_sharp"]) {

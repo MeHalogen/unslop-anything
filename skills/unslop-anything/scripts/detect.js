@@ -4562,8 +4562,20 @@ const rules = [
         const open = m.index + m[0].length - 1;
         const close = closeOf(code, open);
         spent += close - open;
-        const arg = /\bdrawerContent\s*=/.exec(code.slice(open, close));
+        const args = code.slice(open, close);
+        const arg = /\bdrawerContent\s*=/.exec(args);
         if (arg) return [open + arg.index];
+        // Issue #1204: a Flutter Scaffold shows whatever its drawer: or endDrawer: holds as a
+        // navigation drawer, whatever the widget is called. Only its own arguments count,
+        // not a drawer: of a call nested inside them, and drawer: null is no drawer.
+        for (const d of matches(/(?<![\w$])(?:drawer|endDrawer)\s*:\s*(?!null\b)(?=\S)/g, args)) {
+          let depth = 0;
+          for (let i = 1; i < d.index; i++) {
+            if ("([{".includes(args[i])) depth++;
+            else if (")]}".includes(args[i])) depth--;
+          }
+          if (depth === 0) return [open + d.index];
+        }
       }
       // Lucide calls the hamburger Menu (#518). "Menu" is also a plain word and a dropdown
       // component (MUI, React Native Paper), so it only counts in a Lucide import, aliased or
