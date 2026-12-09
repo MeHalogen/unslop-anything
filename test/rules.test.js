@@ -156,6 +156,8 @@ const runRule = (ruleId, stack, source, ms) => {
 };
 const repeat = (s, chars) => s.repeat(Math.ceil(chars / s.length));
 const hostile = [
+  ["rtl-physical", "js", repeat("style={{ ", 300000)],
+  ["rtl-physical", "js", repeat("style={{ a: { ", 300000)],
   ["hover-scale", "css", repeat("&:hover { transform: translate(", 16000)],
   ["hover-scale", "css", repeat(":hover { a:b; ", 200000)],
   ["clickable-div", "js", repeat("<a ", 60000)],

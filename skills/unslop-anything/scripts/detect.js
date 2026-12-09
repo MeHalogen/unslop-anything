@@ -7200,6 +7200,24 @@ const rules = [
           break;
         }
       }
+      // A React inline style object is neither a class string nor a stylesheet (issue #1198):
+      // style={{ marginLeft: 16 }}, paddingRight, left: 0 and textAlign: "left". The logical
+      // keys (marginInlineStart, insetInlineStart, textAlign: "start") do not match.
+      const styleKey = /(?<![\w$.-])(["']?)(?:marginLeft|marginRight|paddingLeft|paddingRight|left|right|border(?:Left|Right)\w*|borderTop(?:Left|Right)Radius|borderBottom(?:Left|Right)Radius)\1\s*:|(?<![\w$.-])(["']?)(?:textAlign|float)\2\s*:\s*(["'`])(?:left|right)\3/;
+      // A style object inside one already read was read with it, so it is skipped: an
+      // unclosed object runs to the end of the file, and reading it again per match is quadratic.
+      let readTo = -1;
+      for (const m of matches(/\bstyle\s*=\s*\{\s*\{/, code)) {
+        if (m.index < readTo) continue;
+        const open = m.index + m[0].length - 1;
+        readTo = closeOf(code, open);
+        const body = code.slice(open, readTo);
+        const hit = styleKey.exec(body);
+        if (hit) {
+          hits.push(open + hit.index);
+          break;
+        }
+      }
       if (rtlScript.test(code)) {
         const spaced = /(?<![\w:-])tracking-(?:wide|wider|widest|\[(?:0?\.\d*[1-9]|[1-9])[^\]]*\])|(?<![\w-])letter-spacing\s*:\s*(?:0?\.\d*[1-9]|[1-9])/.exec(code);
         if (spaced) hits.push(spaced.index);

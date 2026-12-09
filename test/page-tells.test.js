@@ -542,6 +542,21 @@ test("rtl-physical flags left and right sides on a right-to-left screen", () => 
   assert.deepStrictEqual(linesFor("rtl-physical", '<html dir="rtl">\n<div class="ms-4 pe-2 text-start">x</div>\n', "a.html"), []);
 });
 
+test("rtl-physical reads left and right in a React inline style (issue #1198)", () => {
+  const rules = (s) => scanSource(s, "Card.tsx", { kind: "web" }).filter((f) => f.rule === "rtl-physical").map((f) => f.rule + ":" + f.line);
+  assert.deepStrictEqual(rules('<html dir="rtl"><div style={{ marginLeft: 16 }}>مرحبا</div></html>\n'), ["rtl-physical:1"]);
+  assert.deepStrictEqual(rules('<html dir="rtl"><div style={{ paddingRight: 8, textAlign: "left" }}>مرحبا</div></html>\n'), ["rtl-physical:1"]);
+  assert.deepStrictEqual(rules('<html dir="rtl"><div style={{ position: "absolute", left: 0 }}>مرحبا</div></html>\n'), ["rtl-physical:1"]);
+  assert.deepStrictEqual(rules('<html dir="rtl"><div style={{ borderLeftWidth: 2 }}>مرحبا</div></html>\n'), ["rtl-physical:1"]);
+  assert.deepStrictEqual(rules('<html dir="rtl"><div style={{ float: "right" }}>مرحبا</div></html>\n'), ["rtl-physical:1"]);
+  // Once per file.
+  assert.deepStrictEqual(rules('<html dir="rtl"><div style={{ marginLeft: 16 }}>a</div>\n<div style={{ paddingRight: 8 }}>مرحبا</div></html>\n'), ["rtl-physical:1"]);
+  // The logical keys, a start or center alignment, and a page that is not right to left stay quiet.
+  assert.deepStrictEqual(rules('<html dir="rtl"><div style={{ marginInlineStart: 16, paddingInlineEnd: 8, insetInlineStart: 0 }}>مرحبا</div></html>\n'), []);
+  assert.deepStrictEqual(rules('<html dir="rtl"><div style={{ textAlign: "start" }}>مرحبا</div></html>\n'), []);
+  assert.deepStrictEqual(rules("<div style={{ marginLeft: 16 }}>Hello</div>\n"), []);
+});
+
 test("rtl-physical flags left, right and the corner radii in CSS on a right-to-left screen (issue #1033)", () => {
   const rtl = (css) => linesFor("rtl-physical", `<html dir="rtl">\n<style>\n${css}\n</style>\n`, "index.html");
   assert.deepStrictEqual(rtl(".close { position: absolute; left: 0; }"), [3]);
