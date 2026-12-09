@@ -4588,7 +4588,7 @@ const rules = [
     id: "breadcrumbs-in-app",
     family: "native-fit",
     severity: "minor",
-    stacks: ["js", "kotlin", "swift", "dart"],
+    stacks: ["js", "web", "kotlin", "swift", "dart"],
     platforms: ["mobile"],
     message: "Breadcrumbs in a phone app.",
     fix: "Show the page title and a plain back button. A trail of links belongs to a website.",
@@ -4599,7 +4599,9 @@ const rules = [
       // Sentry's Android, Cocoa and Flutter SDKs build a crash-report log entry with
       // `Breadcrumb(...)`, so in a file that imports Sentry that call shows nothing on screen (#1085).
       const sentry = /\bimport\s+io\.sentry\.|(?:^|\n)[ \t]*(?:@\w+[ \t]+)*import[ \t]+Sentry\b|\bimport\s+["']package:sentry(?:_flutter)?\//.test(code);
-      for (const m of matches(/<Breadcrumbs?\b|<Breadcrumb(?:Item|Link|Separator)\b|\bBreadcrumbs?\s*[({]/, code)) {
+      // Ionic's own crumbs (issue #1193): <IonBreadcrumbs> in React, <ion-breadcrumbs> in
+      // Angular and Vue templates, which is why the rule also reads the web stack.
+      for (const m of matches(/<(?:Ion)?Breadcrumbs?\b|<Breadcrumb(?:Item|Link|Separator)\b|<ion-breadcrumbs?(?![\w-])|\bBreadcrumbs?\s*[({]/, code)) {
         const before = code.slice(Math.max(0, m.index - 80), m.index);
         if (decl.test(before)) continue;
         if (sentry && /^Breadcrumb\s*\($/.test(m[0])) continue;

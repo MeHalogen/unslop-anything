@@ -79,6 +79,17 @@ test("every rule has a fixture that triggers it", () => {
   for (const rule of rules) assert.ok(all.has(rule.id), `no fixture for ${rule.id}`);
 });
 
+test("breadcrumbs-in-app reads Ionic breadcrumbs (issue #1193)", () => {
+  const rules = (s, f, kind = "mobile") => scanSource(s, f, { kind }).filter((x) => x.rule === "breadcrumbs-in-app").map((x) => x.rule + ":" + x.line);
+  assert.deepStrictEqual(rules('<IonBreadcrumbs>\n <IonBreadcrumb href="/home">Home</IonBreadcrumb>\n <IonBreadcrumb>Orders</IonBreadcrumb>\n</IonBreadcrumbs>\n', "OrderPage.tsx"), ["breadcrumbs-in-app:1"]);
+  assert.deepStrictEqual(rules('<ion-breadcrumbs>\n <ion-breadcrumb href="/home">Home</ion-breadcrumb>\n</ion-breadcrumbs>\n', "order.page.html"), ["breadcrumbs-in-app:1"]);
+  assert.deepStrictEqual(rules("<template><ion-breadcrumbs><ion-breadcrumb>Home</ion-breadcrumb></ion-breadcrumbs></template>\n", "OrderPage.vue"), ["breadcrumbs-in-app:1"]);
+  assert.deepStrictEqual(rules("<Breadcrumbs />\n", "OrderPage.tsx"), ["breadcrumbs-in-app:1"]);
+  // Still mobile only: a website keeps its breadcrumbs.
+  assert.deepStrictEqual(rules('<ion-breadcrumbs>\n <ion-breadcrumb href="/home">Home</ion-breadcrumb>\n</ion-breadcrumbs>\n', "order.page.html", "web"), []);
+  assert.deepStrictEqual(rules('<nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li></ol></nav>\n', "index.html", "web"), []);
+});
+
 test("breadcrumbs-in-app reports a trail once per file, in a mobile project", () => {
   const rulesFor = (src, file, kind = "mobile") => scanSource(src, file, { kind }).map((f) => f.rule);
   // antd's container plus three items is one finding, not four (the reason the first
