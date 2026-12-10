@@ -5059,6 +5059,11 @@ const rules = [
           const around = code.slice(Math.max(0, m.index - 200), m.index + 200);
           if (/letterSpacing\s*=\s*(?:(["'])(?:(?:0?\.(?:0[5-9]|[1-9])\d*|[1-9][\d.]*)r?em|[1-9][\d.]*px|wide|wider|widest)\1|\{\s*(["'`])(?:(?:0?\.(?:0[5-9]|[1-9])\d*|[1-9][\d.]*)r?em|[1-9][\d.]*px|wide|wider|widest)\2\s*\})/.test(around)) hits.push(m.index);
         }
+        // Mantine's style props abbreviate the same pair: tt="uppercase" lts="0.1em".
+        for (const m of matches(/(?<![\w-])tt\s*=\s*(?:["']uppercase["']|\{\s*(["'`])uppercase\1\s*\})/g, code)) {
+          const around = code.slice(Math.max(0, m.index - 200), m.index + 200);
+          if (/(?<![\w-])lts\s*=\s*(?:(["'])(?:(?:0?\.(?:0[5-9]|[1-9])\d*|[1-9][\d.]*)r?em|[1-9][\d.]*px)\1|\{\s*(["'`])(?:(?:0?\.(?:0[5-9]|[1-9])\d*|[1-9][\d.]*)r?em|[1-9][\d.]*px)\2\s*\})/.test(around)) hits.push(m.index);
+        }
         // The kebab-case spelling of the same two properties in a CSS-in-JS
         // template. Reading only the one declaration block keeps the spacing of
         // a following template from lending its value to this one.

@@ -6763,6 +6763,17 @@ test("tracked-caps-label reads Chakra spacing tokens and brace props (issue #120
   assert.deepStrictEqual(rules('<Text letterSpacing="tight" fontSize="5xl">Overview</Text>\n'), []);
 });
 
+test("tracked-caps-label reads Mantine tt and lts style props", () => {
+  const rules = (s) => scanSource(s, "Section.tsx", { kind: "web" }).filter((f) => f.rule === "tracked-caps-label").map((f) => f.rule + ":" + f.line);
+  assert.deepStrictEqual(rules('<Text size="xs" fw={700} tt="uppercase" lts="0.1em" c="dimmed">Overview</Text>\n'), ["tracked-caps-label:1"]);
+  assert.deepStrictEqual(rules('<Text tt={"uppercase"} lts={"2px"}>Overview</Text>\n'), ["tracked-caps-label:1"]);
+  // Uppercase alone, small spacing, and spacing alone stay quiet.
+  assert.deepStrictEqual(rules('<Text tt="uppercase">Overview</Text>\n'), []);
+  assert.deepStrictEqual(rules('<Text tt="uppercase" lts="0.02em">Overview</Text>\n'), []);
+  assert.deepStrictEqual(rules('<Text tt="capitalize" lts="0.1em">Overview</Text>\n'), []);
+  assert.deepStrictEqual(rules('<Text lts="0.1em">Overview</Text>\n'), []);
+});
+
 test("tracked-caps-label reads uppercase and tracking split across strings of one cn() call (issue #1143)", () => {
   const lines = (src, file = "Section.tsx") =>
     scanSource(src, file, { kind: "web" }).filter((f) => f.rule === "tracked-caps-label").map((f) => f.line);
